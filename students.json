@@ -1,0 +1,32 @@
+{
+    "Alice": {
+        "name": "Alice",
+        "subject_scores": {
+            "Math": 78.0,
+            "English": 88.0,
+            "Physics": 72.0
+        },
+        "average": 79.33333333333333,
+        "grade": "A"
+    },
+    "jacob": {
+        "name": "jacob",
+        "subject_scores": {
+            "Math": 78.0,
+            "English": 88.0
+        },
+        "average": 83.0,
+        "grade": "A"
+    },
+    "cob": {
+        "name": "cob",
+        "subject_scores": {
+            "Math": 78.0,
+            "English": 88.0,
+            "Chemistry": 72.0,
+            "History": 47.0
+        },
+        "average": 71.25,
+        "grade": "A"
+    }
+}

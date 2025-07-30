@@ -15,12 +15,13 @@ class StudentOut(StudentCreate):
     average: float
     grade: str
 
-@app.post("/student/")
+@app.post("/students/")
 def create_student(student: StudentCreate):
     student_data = student.model_dump()
     students = do.add_student(student_data["name"], student_data["subject_scores"])
     return {"Message": "Student added successfully", "Student": students}
 
+@app.get("")
 
     
 
