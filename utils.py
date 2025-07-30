@@ -27,7 +27,10 @@ def add_student(name: str, subject_scores: Dict[str, float]) -> dict:
 
 def get_student(name: str) -> Optional[dict]:
     students = load_students()
-    return students.get(name)
+    if name in students:
+        return students.get(name)
+    else:
+        return {"Error": f"{name} not in database"}
 
 def get_all_students() -> List[dict]:
     students = load_students()

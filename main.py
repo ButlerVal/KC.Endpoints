@@ -21,7 +21,10 @@ def create_student(student: StudentCreate):
     students = do.add_student(student_data["name"], student_data["subject_scores"])
     return {"Message": "Student added successfully", "Student": students}
 
-@app.get("")
+@app.get("/students/{name}")
+def search_students(name):
+    student = do.get_student(name)
+    return {"Message": student}
 
     
 
