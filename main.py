@@ -26,6 +26,11 @@ def search_students(name):
     student = do.get_student(name)
     return {"Message": student}
 
+@app.get("/students/")
+def show_students():
+    students = do.get_all_students()
+    return {"Students": students}
+
     
 
 
