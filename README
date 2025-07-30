@@ -1,0 +1,152 @@
+Student Management API
+This is a FastAPI-based REST API for managing student records, including names, subject scores, averages, and grades. Data is stored in a students.json file with capitalized student names.
+Features
+
+POST /students/: Add a new student with name and subject scores.
+GET /students/{name}: Retrieve a student by name (case-insensitive).
+GET /students/: Retrieve all students.
+Data Storage: Stores student data in students.json with capitalized keys.
+Grade Calculation: Automatically calculates average and assigns a grade (A, B, C, D, E, F) based on scores.
+
+Prerequisites
+
+Python 3.7 or higher
+FastAPI, Pydantic, and Uvicorn installed
+A JSON file (students.json) for data storage (created automatically if not present)
+
+Setup Instructions
+
+Clone or Create Project Directory:
+
+Ensure main.py, students.py, utils.py, and students.json (optional) are in the same directory.
+
+
+Install Dependencies:
+pip install fastapi uvicorn pydantic
+
+
+Run the FastAPI Server:
+uvicorn main:app --reload
+
+
+The server runs at http://127.0.0.1:8000.
+Access the interactive API documentation at http://127.0.0.1:8000/docs.
+
+
+File Structure:
+
+main.py: FastAPI application with API endpoints.
+students.py: Student class for handling student data and calculations.
+utils.py: Utility functions for JSON file operations.
+students.json: Data storage file (auto-created if missing).
+
+
+
+API Endpoints
+1. POST /students/
+
+Description: Add a new student with name and subject scores.
+Request Body (JSON):{
+    "name": "John",
+    "subject_scores": {
+        "Math": 85.0,
+        "English": 90.0
+    }
+}
+
+
+Response (200 OK):{
+    "message": "Student added successfully",
+    "student": {
+        "name": "John",
+        "subject_scores": {
+            "Math": 85.0,
+            "English": 90.0
+        },
+        "average": 87.5,
+        "grade": "A"
+    }
+}
+
+
+Error (400 Bad Request):{
+    "detail": "Student John already exists."
+}
+
+
+
+2. GET /students/{name}
+
+Description: Retrieve a student by name (case-insensitive).
+Example: http://127.0.0.1:8000/students/john or /students/John.
+Response (200 OK):{
+    "message": "Student found",
+    "student": {
+        "name": "John",
+        "subject_scores": {
+            "Math": 85.0,
+            "English": 90.0
+        },
+        "average": 87.5,
+        "grade": "A"
+    }
+}
+
+
+Error (404 Not Found):{
+    "detail": "Student Unknown not in database"
+}
+
+
+
+3. GET /students/
+
+Description: Retrieve all students.
+Response (200 OK):{
+    "students": [
+        {
+            "name": "John",
+            "subject_scores": { ... },
+            "average": 87.5,
+            "grade": "A"
+        },
+        ...
+    ]
+}
+
+
+
+Testing with Postman
+
+POST /students/:
+Method: POST
+URL: http://127.0.0.1:8000/students/
+Body (raw, JSON): See example above
+
+
+GET /students/{name}:
+Method: GET
+URL: http://127.0.0.1:8000/students/John
+
+
+GET /students/:
+Method: GET
+URL: http://127.0.0.1:8000/students/
+
+
+
+Notes
+
+Data Storage: Uses students.json for simplicity. Not thread-safe for high concurrency; consider a database for production.
+Case Sensitivity: Student names are stored capitalized (e.g., "John"), and searches are case-insensitive.
+Error Handling: Returns HTTP 400 for duplicate students, 404 for not found.
+Logging: Errors are logged to the console for debugging.
+
+Troubleshooting
+
+Server Not Running: Ensure uvicorn main:app --reload is executed in the correct directory.
+File Errors: Check write permissions for students.json.
+Pydantic Errors: Ensure pydantic>=2.0 (pip show pydantic).
+Unexpected Errors: Check console logs for details.
+
+For issues or feature requests, contact the developer or check the FastAPI documentation.
