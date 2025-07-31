@@ -1,4 +1,4 @@
-Student Management API
+Student Result Management API
 This is a FastAPI-based REST API for managing student records, including names, subject scores, averages, and grades. Data is stored in a students.json file with capitalized student names.
 Features
 
