@@ -50,7 +50,7 @@ def add_to_cart(product_id: int, quantity: int):
     save_cart(cart)
     return cart[pid_str]
 
-def checkout():
+def cart_checkout():
     cart = load_cart()
     if not cart:
         return {"message": "Cart is empty"}

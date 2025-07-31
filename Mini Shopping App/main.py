@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from typing import Dict
-from cart import add_to_cart, checkout, get_all_products
+from cart import add_to_cart, cart_checkout, get_all_products
 
 app = FastAPI()
 
@@ -31,3 +31,9 @@ def add_to_cart_endpoint(product_id: int, qty: int):
         return {"message": "Product added to cart successfully", "cart_item": cart_item}
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+    
+@app.get("/cart/checkout")
+def checkout_endpoint():
+    checkout = cart_checkout()
+    return {"Bill": checkout}    
+
