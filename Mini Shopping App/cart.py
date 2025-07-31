@@ -1,5 +1,6 @@
 import json
 import math
+from typing import List
 
 PRODUCT_FILE = "products.json"
 CART_FILE = "cart_data.json"
@@ -10,6 +11,10 @@ def load_products():
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         return []
+    
+def get_all_products() -> List[dict]:
+    products = load_products()
+    return list(products)    
 
 def load_cart():
     try:
