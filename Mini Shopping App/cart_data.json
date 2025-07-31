@@ -1,0 +1,12 @@
+{
+    "1": {
+        "name": "Wireless Mouse",
+        "price": 5.99,
+        "quantity": 2
+    },
+    "15": {
+        "name": "Wireless Router",
+        "price": 59.99,
+        "quantity": 2
+    }
+}
