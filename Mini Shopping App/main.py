@@ -1,61 +1,60 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from typing import Dict, List, Union, Any
+from typing import Dict, Any
 from cart import add_to_cart, cart_checkout, get_all_products
 
 app = FastAPI()
 
-class CartItem(BaseModel):
-    """
-    Pydantic model for cart item input validation.
-    """
-    product_id: int
-    qty: int
 
-@app.get("/products/", response_model=Dict[str, List[Dict[str, Union[int, str, float]]]])
-def show_products() -> Dict[str, List[Dict[str, Union[int, str, float]]]]:
+@app.get("/products/", response_model=Dict[str, Any])
+def show_products() -> Dict[str, Any]:
     """
     Retrieve all available products.
 
     Returns:
-        Dictionary containing a list of all products.
+        A dictionary with a list of product dictionaries.
     """
     products = get_all_products()
     return {"Products": products}
 
-@app.post("/cart/add", response_model=Dict[str, Union[str, Dict[str, Union[str, float, int]]]])
-def add_to_cart_endpoint(item: CartItem) -> Dict[str, Union[str, Dict[str, Union[str, float, int]]]]:
-    """
-    Add a product to the cart or update its quantity.
 
-    Args:
-        item: CartItem containing product_id and quantity.
+@app.post("/cart/add", response_model=Dict[str, Any])
+def add_to_cart_endpoint(product_id: int, qty: int) -> Dict[str, Any]:
+    """
+    Add a product to the cart or increase its quantity.
+
+    Query Parameters:
+        product_id (int): The ID of the product to add.
+        qty (int): The quantity of the product to add.
 
     Returns:
-        Dictionary with success message and updated cart item.
+        A success message and the updated cart item.
 
     Raises:
-        HTTPException: If product_id is not found or quantity is invalid.
+        HTTPException: If quantity is invalid or product is not found.
     """
-    if item.qty <= 0:
+    # Ensure quantity is positive
+    if qty <= 0:
         raise HTTPException(status_code=400, detail="Quantity must be positive")
-    
+
     try:
-        cart_item = add_to_cart(item.product_id, item.qty)
-        return {"message": "Product added to cart successfully", "cart_item": cart_item}
+        # Add product to cart
+        cart_item = add_to_cart(product_id, qty)
+        return {
+            "message": "Product added to cart successfully",
+            "cart_item": cart_item
+        }
     except ValueError as e:
+        # Handle invalid product ID
         raise HTTPException(status_code=404, detail=str(e))
 
-@app.get("/cart/checkout", response_model=Dict[str, Union[str, List[Dict[str, Union[str, float, int]]]]])
+
+@app.get("/cart/checkout", response_model=Dict[str, Any])
 def checkout_endpoint() -> Dict[str, Any]:
     """
-    Calculate and return cart checkout details.
+    Get a summary of the current cart including total cost.
 
     Returns:
-        Dictionary containing checkout details with items and total amount.
+        A dictionary with the cart items and total bill.
     """
-    try:
-        checkout = cart_checkout()
-        return {"Bill": checkout}
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    checkout = cart_checkout()
+    return {"Bill": checkout}

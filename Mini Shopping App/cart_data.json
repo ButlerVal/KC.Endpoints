@@ -2,11 +2,16 @@
     "1": {
         "name": "Wireless Mouse",
         "price": 5.99,
-        "quantity": 2
+        "quantity": 4
     },
     "15": {
         "name": "Wireless Router",
         "price": 59.99,
+        "quantity": 2
+    },
+    "22": {
+        "name": "Graphics Tablet",
+        "price": 55.0,
         "quantity": 2
     }
 }
