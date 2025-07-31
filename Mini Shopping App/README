@@ -1,0 +1,149 @@
+Mini Shopping API
+Overview
+This project is a simple shopping cart API built with FastAPI in Python. It allows users to view products, add items to a cart, and calculate the checkout total. The project uses JSON files (products.json and cart_data.json) for data storage and includes type annotations for robust code.
+Features
+
+Retrieve a list of all products.
+Add products to a cart with specified quantities.
+Calculate the total cost of items in the cart during checkout.
+Type-safe code with validation and error handling.
+
+Project Structure
+
+product.py: Defines the Product class for representing products.
+cart.py: Handles cart operations (loading products/cart, adding items, checkout).
+main.py: Defines FastAPI endpoints for interacting with the cart.
+products.json: Stores the product catalog.
+cart_data.json: Stores the current cart state.
+
+Setup
+Prerequisites
+
+Python 3.8+
+Required packages:
+fastapi
+pydantic
+uvicorn
+
+
+
+Installation
+
+Clone the repository:git clone <repository-url>
+cd <repository-directory>
+
+
+Install dependencies:pip install fastapi pydantic uvicorn
+
+
+Ensure products.json and cart_data.json are in the project root directory. Example files are provided.
+
+Running the Application
+
+Start the FastAPI server:uvicorn main:app --reload
+
+
+Access the API at http://localhost:8000. Use the interactive Swagger UI at http://localhost:8000/docs for testing.
+
+API Endpoints
+1. Get All Products
+
+Endpoint: GET /products/
+Description: Retrieves a list of all products from products.json.
+Response:{
+  "Products": [
+    {"id": 1, "name": "Wireless Mouse", "price": 5.99},
+    ...
+  ]
+}
+
+
+Errors:
+500 Internal Server Error: If products.json is missing or contains invalid JSON.
+
+
+
+2. Add to Cart
+
+Endpoint: POST /cart/add
+Description: Adds a product to the cart or updates its quantity.
+Request Body:{
+  "product_id": 1,
+  "qty": 2
+}
+
+
+Response:{
+  "message": "Product added to cart successfully",
+  "cart_item": {
+    "name": "Wireless Mouse",
+    "price": 5.99,
+    "quantity": 2
+  }
+}
+
+
+Errors:
+400 Bad Request: If quantity is not positive.
+404 Not Found: If the product ID does not exist.
+500 Internal Server Error: If file operations fail (e.g., permission issues).
+
+
+
+3. Checkout
+
+Endpoint: GET /cart/checkout
+Description: Calculates the total cost of items in the cart.
+Response:{
+  "Bill": {
+    "items": [
+      {
+        "product_id": "1",
+        "name": "Wireless Mouse",
+        "quantity": 2,
+        "subtotal": 11.98
+      },
+      ...
+    ],
+    "total": 131.96
+  }
+}
+
+
+Errors:
+400 Bad Request: If cart items are malformed.
+500 Internal Server Error: If cart_data.json contains invalid JSON or file access fails.
+
+
+
+Error Handling
+The application includes robust error handling for:
+
+Invalid JSON: Raises json.JSONDecodeError for malformed products.json or cart_data.json.
+File Access: Handles FileNotFoundError and PermissionError for file operations.
+Data Validation: Ensures product and cart data have required fields and correct types.
+Input Validation: Checks for positive quantities and valid product IDs.
+
+Potential Issues
+
+File Encoding: Assumes UTF-8 encoding for JSON files. Non-UTF-8 files may cause UnicodeDecodeError.
+Concurrent Access: File-based storage (cart_data.json) may lead to race conditions in multi-user scenarios. Consider using a database for production.
+Floating-Point Precision: Uses Decimal for precise price calculations to avoid floating-point errors.
+File Permissions: Missing permissions may cause PermissionError. Ensure the application has read/write access to JSON files.
+Data Integrity: Validates product and cart data to prevent KeyError or TypeError from malformed JSON.
+
+Development Notes
+
+Type Annotations: All functions and classes use type hints for better code safety.
+Validation: Pydantic models (CartItem in main.py) and manual checks ensure data integrity.
+Extensibility: The Product class and JSON structure allow easy addition of new fields (e.g., stock quantity).
+
+Future Improvements
+
+Add file locking or a database to handle concurrent access.
+Implement stock checking to prevent adding unavailable products.
+Add support for removing items from the cart.
+Include authentication for user-specific carts.
+
+License
+This project is licensed under the MIT License.
