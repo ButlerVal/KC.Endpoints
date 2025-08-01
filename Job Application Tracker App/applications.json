@@ -1,0 +1,38 @@
+[
+    {
+        "name": "Jane Doe",
+        "company": "TechSoft Inc",
+        "position": "Backend Developer",
+        "status": "Open"
+    },
+    {
+        "name": "Michael Smith",
+        "company": "DataStream Corp",
+        "position": "Data Analyst",
+        "status": "Closed"
+    },
+    {
+        "name": "Aisha Bello",
+        "company": "Designly",
+        "position": "UI/UX Designer",
+        "status": "Open"
+    },
+    {
+        "name": "Victor Okoro",
+        "company": "BuildPro",
+        "position": "Site Engineer",
+        "status": "Closed"
+    },
+    {
+        "name": "Chinaza Obi",
+        "company": "HealthTech",
+        "position": "Clinical Analyst",
+        "status": "Closed"
+    },
+    {
+        "name": "Daniel Young",
+        "company": "Eduverse",
+        "position": "Instructional Designer",
+        "status": "Open"
+    }
+]

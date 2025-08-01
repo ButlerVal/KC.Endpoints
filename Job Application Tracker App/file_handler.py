@@ -26,7 +26,7 @@ def save_applications(applications: List[Dict]) -> None:
     with open(APPLICATION_FILE, "w", encoding="utf-8") as file:
         json.dump(applications, file, indent=4)
 
-def add_application(application: Dict) -> None:
+def add_application(application: Dict) -> Dict:
     """
     Add a new job application to the file.
 
@@ -36,6 +36,7 @@ def add_application(application: Dict) -> None:
     applications = load_applications()
     applications.append(application)
     save_applications(applications)
+    return application
 
 def search_by_status(status: str) -> List[Dict]:
     """
