@@ -34,5 +34,11 @@
         "company": "Eduverse",
         "position": "Instructional Designer",
         "status": "Open"
+    },
+    {
+        "name": "Papel Smith Young",
+        "company": "Metaverse",
+        "position": "Designer",
+        "status": "Closed"
     }
 ]
