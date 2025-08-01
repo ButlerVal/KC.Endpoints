@@ -32,6 +32,9 @@ def add_application(application: Dict) -> Dict:
 
     Args:
         application: A single job application dictionary.
+
+    Returns:
+        The added job application.
     """
     applications = load_applications()
     applications.append(application)
@@ -43,7 +46,7 @@ def search_by_status(status: str) -> List[Dict]:
     Search for applications by status (case-insensitive).
 
     Args:
-        status: The status to search for (e.g., 'pending').
+        status: The status to search for (e.g., 'Open', 'Closed').
 
     Returns:
         List of matching job applications.
@@ -51,6 +54,11 @@ def search_by_status(status: str) -> List[Dict]:
     applications = load_applications()
     return [app for app in applications if app["status"].lower() == status.lower()]
 
-def get_all_applications() -> List[dict]:
-    applications = load_applications()
-    return list(applications)
+def get_all_applications() -> List[Dict]:
+    """
+    Retrieve all job applications.
+
+    Returns:
+        List of all stored applications.
+    """
+    return load_applications()
