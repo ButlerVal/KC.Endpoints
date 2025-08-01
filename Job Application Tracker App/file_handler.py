@@ -50,3 +50,7 @@ def search_by_status(status: str) -> List[Dict]:
     """
     applications = load_applications()
     return [app for app in applications if app["status"].lower() == status.lower()]
+
+def get_all_applications() -> List[dict]:
+    applications = load_applications()
+    return list(applications)
