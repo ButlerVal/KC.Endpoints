@@ -1,6 +1,6 @@
 import json
 import math
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 
 PRODUCT_FILE = "products.json"
 CART_FILE = "cart_data.json"
@@ -117,10 +117,10 @@ def cart_checkout() -> Dict[str, Any]:
             "product_id": pid,
             "name": item["name"],
             "quantity": item["quantity"],
-            "subtotal": round(subtotal, 2)
+            "subtotal": math.ceil(subtotal)
         })
 
     return {
         "items": items,
-        "total": round(total, 2)
+        "total": math.ceil(total)
     }
