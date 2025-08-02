@@ -1,1 +1,1 @@
-A note with a title containing special characters.
+A note with special characters.

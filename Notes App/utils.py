@@ -53,3 +53,38 @@ def save_note(title: str, content: str) -> tuple[str, str]:
         f.write(content)
 
     return title, content
+
+def read_note(title: str) -> tuple[str, str]:
+    """
+    Read and return the content of a note.
+
+    Args:
+        title: The title of the note.
+
+    Returns:
+        Tuple of (title, content) of the note.
+
+    Raises:
+        ValueError: If title is invalid.
+        FileNotFoundError: If the note does not exist.
+        OSError: If file reading fails.
+    """
+    # Validate input
+    if not title or not isinstance(title, str) or title.strip() == "":
+        raise ValueError("Title must be a non-empty string")
+
+    # Sanitize title to match filename format
+    sanitized_title = re.sub(r'[<>:"/\\|?*]', '_', title.strip())
+    filepath = get_note_path(sanitized_title)
+
+    # Check if note exists
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(f"Note '{title}' not found.")
+
+    # Read content from file
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            content = f.read()
+        return title, content
+    except OSError as e:
+        raise OSError(f"Failed to read note: {str(e)}")
