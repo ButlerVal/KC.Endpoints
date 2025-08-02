@@ -137,3 +137,37 @@ def update_note(title: str, content: str) -> tuple[str, str]:
         raise OSError(f"Failed to update note: {str(e)}")
 
     return title, content
+
+def delete_note(title: str) -> tuple[str, None]:
+    """
+    Delete a note from the file system.
+
+    Args:
+        title: The title of the note.
+
+    Returns:
+        Tuple of (title, None) to indicate deletion.
+
+    Raises:
+        ValueError: If title is invalid.
+        FileNotFoundError: If the note does not exist.
+        OSError: If file deletion fails.
+    """
+    # Validate input
+    if not title or not isinstance(title, str) or title.strip() == "":
+        raise ValueError("Title must be a non-empty string")
+
+    # Sanitize title to match filename format
+    sanitized_title = re.sub(r'[<>:"/\\|?*]', '_', title.strip())
+    filepath = get_note_path(sanitized_title)
+
+    # Check if note exists
+    if not os.path.exists(filepath):
+        raise FileNotFoundError(f"Note '{title}' not found.")
+
+    # Delete the file
+    try:
+        os.remove(filepath)
+        return title, None
+    except OSError as e:
+        raise OSError(f"Failed to delete note: {str(e)}")

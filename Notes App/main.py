@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from utils import save_note, read_note, update_note
+from utils import save_note, read_note, update_note, delete_note
 
 
 app = FastAPI()
@@ -16,7 +16,7 @@ class NoteUpdate(BaseModel):
     """
     Pydantic model for updating a note's content.
     """
-    content: str    
+    content: str
 
 @app.post("/notes/")
 def create_note_endpoint(note: NoteCreate):
@@ -73,31 +73,58 @@ def get_note_endpoint(title: str):
     except OSError as e:
         raise HTTPException(status_code=500, detail=str(e))  
 
-@app.post("/notes/{title}")
+@app.post("/notes/{title}/update")
 def update_note_endpoint(title: str, note: NoteUpdate):
     """
-    Update an existing note's content.
+    Append content to an existing note.
 
     Args:
         title: The title of the note (path parameter).
-        note: JSON body with 'content' field.
+        note: JSON body with 'content' field to append.
 
     Returns:
-        Success message with updated note details.
+        Success message with note details (original title and appended content).
 
     Raises:
-        HTTPException: If input is invalid, note is not found, or file operations fail.
+        HTTPException: If input is invalid, note not found, or file operations fail.
     """
     try:
-        updated_title, updated_content = update_note(title, note.content)
+        title, content = update_note(title, note.content)
         return {
             "message": "Note appended",
-            "title": updated_title,
-            "content": updated_content
+            "title": title,
+            "content": content
         }
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except OSError as e:
-        raise HTTPException(status_code=500, detail=f"Failed to update note: {str(e)}")      
+        raise HTTPException(status_code=500, detail=f"Failed to update note: {str(e)}")
+
+@app.post("/notes/{title}/delete")
+def delete_note_endpoint(title: str):
+    """
+    Delete a note.
+
+    Args:
+        title: The title of the note (path parameter).
+
+    Returns:
+        Success message with the deleted note's title.
+
+    Raises:
+        HTTPException: If input is invalid, note not found, or file deletion fails.
+    """
+    try:
+        title, _ = delete_note(title)
+        return {
+            "message": "Note deleted",
+            "title": title
+        }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except OSError as e:
+        raise HTTPException(status_code=500, detail=f"Failed to delete note: {str(e)}")
