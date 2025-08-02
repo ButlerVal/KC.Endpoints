@@ -47,7 +47,7 @@ def create_contact_endpoint(contact: ContactCreate) -> Dict[str, str]:
     except KeyError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-@app.get("/contacts/", response_model=List[Dict[str, str]])
+@app.get("/contacts/all/", response_model=List[Dict[str, str]])
 def list_contacts_endpoint() -> List[Dict[str, str]]:
     """
     List all contacts.
