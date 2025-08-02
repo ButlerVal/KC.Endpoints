@@ -5,7 +5,7 @@ Features
 
 Create a Note: POST /notes/ - Creates a new note with a title and content.
 Read a Note: GET /notes/{title} - Retrieves the content of a note by its title.
-Update a Note: POST /notes/{title}/update - Appends new content to an existing note.
+Update a Note: POST /notes/{title}/update - Overwrites the content of an existing note.
 Delete a Note: POST /notes/{title}/delete - Deletes a note by its title.
 
 Setup Instructions
@@ -67,17 +67,17 @@ Errors:
 
 3. POST /notes/{title}/update
 
-Description: Append content to an existing note.
+Description: Overwrite the content of an existing note.
 Request Body:{
-    "content": "Appended content."
+    "content": "New content."
 }
 
 
 Example: POST /notes/My Note/update
 Response (200):{
-    "message": "Note appended",
+    "message": "Note overwritten",
     "title": "My Note",
-    "content": "Appended content."
+    "content": "New content."
 }
 
 
@@ -114,7 +114,7 @@ Create a Note:curl -X POST "http://127.0.0.1:8000/notes/" -H "Content-Type: appl
 Read a Note:curl "http://127.0.0.1:8000/notes/My Note"
 
 
-Update a Note:curl -X POST "http://127.0.0.1:8000/notes/My Note/update" -H "Content-Type: application/json" -d '{"content":"Appended content."}'
+Update a Note:curl -X POST "http://127.0.0.1:8000/notes/My Note/update" -H "Content-Type: application/json" -d '{"content":"New content."}'
 
 
 Delete a Note:curl -X POST "http://127.0.0.1:8000/notes/My Note/delete" -H "Content-Type: application/json" -d '{}'
@@ -132,7 +132,7 @@ Development
 
 Branch: feature/update-delete-notes
 Commit Changes:git add main.py utils.py models.py README.md
-git commit -m "Add docstrings, comments, type annotations, and README; reduce redundancy"
+git commit -m "Update update_note to overwrite content instead of append"
 git push origin feature/update-delete-notes
 
 

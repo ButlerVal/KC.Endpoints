@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from typing import Dict
 from utils import save_note, read_note, update_note, delete_note
 
-app: FastAPI = FastAPI()
+app = FastAPI()
 
 class NoteCreate(BaseModel):
     """
@@ -19,7 +19,7 @@ class NoteUpdate(BaseModel):
     content: str
 
 @app.post("/notes/", response_model=Dict[str, str])
-async def create_note_endpoint(note: NoteCreate) -> Dict[str, str]:
+def create_note_endpoint(note: NoteCreate) -> Dict[str, str]:
     """
     Create a new note.
 
@@ -47,7 +47,7 @@ async def create_note_endpoint(note: NoteCreate) -> Dict[str, str]:
         raise HTTPException(status_code=500, detail=f"Failed to create note: {str(e)}")
 
 @app.get("/notes/{title}", response_model=Dict[str, str])
-async def get_note_endpoint(title: str) -> Dict[str, str]:
+def get_note_endpoint(title: str) -> Dict[str, str]:
     """
     Retrieve a note by its title.
 
@@ -76,14 +76,14 @@ async def get_note_endpoint(title: str) -> Dict[str, str]:
 @app.post("/notes/{title}/update", response_model=Dict[str, str])
 async def update_note_endpoint(title: str, note: NoteUpdate) -> Dict[str, str]:
     """
-    Append content to an existing note.
+    Overwrite the content of an existing note.
 
     Args:
         title: The title of the note (path parameter).
-        note: JSON body with 'content' field to append.
+        note: JSON body with 'content' field to overwrite.
 
     Returns:
-        Dictionary with success message and note details (original title and appended content).
+        Dictionary with success message and note details (original title and new content).
 
     Raises:
         HTTPException: If input is invalid (400), note not found (404), or file operations fail (500).
@@ -91,7 +91,7 @@ async def update_note_endpoint(title: str, note: NoteUpdate) -> Dict[str, str]:
     try:
         title, content = update_note(title, note.content)
         return {
-            "message": "Note appended",
+            "message": "Note overwritten",
             "title": title,
             "content": content
         }
@@ -101,9 +101,8 @@ async def update_note_endpoint(title: str, note: NoteUpdate) -> Dict[str, str]:
         raise HTTPException(status_code=404, detail=str(e))
     except OSError as e:
         raise HTTPException(status_code=500, detail=f"Failed to update note: {str(e)}")
-
 @app.post("/notes/{title}/delete", response_model=Dict[str, str])
-async def delete_note_endpoint(title: str) -> Dict[str, str]:
+def delete_note_endpoint(title: str) -> Dict[str, str]:
     """
     Delete a note.
 

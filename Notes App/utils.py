@@ -130,19 +130,19 @@ def read_note(title: str) -> Tuple[str, str]:
 
 def update_note(title: str, content: str) -> Tuple[str, str]:
     """
-    Append new content to an existing note with a newline separator.
+    Overwrite the content of an existing note.
 
     Args:
         title: The title of the note.
-        content: The content to append to the note.
+        content: The new content to overwrite the existing content.
 
     Returns:
-        Tuple of (title, content) as provided (content is the appended portion).
+        Tuple of (title, content) as provided.
 
     Raises:
         ValueError: If title or content is invalid.
         FileNotFoundError: If the note does not exist.
-        OSError: If file reading or writing fails.
+        OSError: If file writing fails.
     """
     # Validate inputs
     validate_title(title)
@@ -156,24 +156,13 @@ def update_note(title: str, content: str) -> Tuple[str, str]:
     if not os.path.exists(filepath):
         raise FileNotFoundError(f"Note '{title}' not found.")
 
-    # Read existing content
-    try:
-        with open(filepath, "r", encoding="utf-8") as f:
-            existing_content: str = f.read()
-    except OSError as e:
-        raise OSError(f"Failed to read note: {str(e)}")
-
-    # Append new content with a newline separator
-    updated_content: str = existing_content + "\n" + content
-
-    # Write updated content back to file
+    # Overwrite content to file
     try:
         with open(filepath, "w", encoding="utf-8") as f:
-            f.write(updated_content)
+            f.write(content)
+        return title, content
     except OSError as e:
         raise OSError(f"Failed to update note: {str(e)}")
-
-    return title, content
 
 def delete_note(title: str) -> Tuple[str, None]:
     """
