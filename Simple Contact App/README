@@ -1,0 +1,168 @@
+Contacts APP
+Project Summary
+The Contacts API is a FastAPI-based application that manages contacts stored in an in-memory global dictionary, keyed by name. Each contact has a phone number and email address. The API supports creating, retrieving, updating, deleting, and listing contacts, with input validation (including email format) and error handling.
+Setup Instructions
+
+Clone the Repository:git clone <repository-url>
+cd contacts-api
+
+
+Create a Virtual Environment:python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+
+Install Dependencies:pip install fastapi uvicorn pydantic
+
+
+Run the Server:uvicorn main:app --reload
+
+The API will be available at http://127.0.0.1:8000.
+
+API Endpoints
+1. POST /contacts/
+
+Description: Create a new contact.
+Request Body:{
+    "name": "John Doe",
+    "phone": "123-456-7890",
+    "email": "john@example.com"
+}
+
+
+Response (200):{
+    "message": "Contact created",
+    "name": "John Doe",
+    "phone": "123-456-7890",
+    "email": "john@example.com"
+}
+
+
+Errors:
+400: Invalid name, phone, email, or duplicate contact name.
+Example: {"detail": "Name must be a non-empty string"}
+Example: {"detail": "Contact 'John Doe' already exists."}
+
+
+
+2. GET /contacts/?name=
+
+Description: Retrieve a contact by name query parameter.
+Example: GET /contacts/?name=John Doe
+Response (200):{
+    "name": "John Doe",
+    "phone": "123-456-7890",
+    "email": "john@example.com"
+}
+
+
+Errors:
+400: Invalid name.
+404: Contact not found.
+Example: {"detail": "Contact 'John Doe' not found."}
+
+
+
+3. GET /contacts/
+
+Description: List all contacts.
+Example: GET /contacts/
+Response (200):[
+    {
+        "name": "John Doe",
+        "phone": "123-456-7890",
+        "email": "john@example.com"
+    },
+    {
+        "name": "Jane Smith",
+        "phone": "555-123-4567",
+        "email": "jane@example.com"
+    }
+]
+
+
+Errors: None (returns empty list if no contacts).
+
+4. POST /contacts/{name}
+
+Description: Update a contact’s details by name.
+Request Body:{
+    "phone": "987-654-3210",
+    "email": "john.doe@example.com"
+}
+
+
+Example: POST /contacts/John Doe
+Response (200):{
+    "message": "Contact updated",
+    "name": "John Doe",
+    "phone": "987-654-3210",
+    "email": "john.doe@example.com"
+}
+
+
+Errors:
+400: Invalid name, phone, or email.
+404: Contact not found.
+Example: {"detail": "Invalid email format"}
+
+
+
+5. DELETE /contacts/{name}
+
+Description: Delete a contact by name.
+Example: DELETE /contacts/John Doe
+Response (200):{
+    "message": "Contact deleted",
+    "name": "John Doe"
+}
+
+
+Errors:
+400: Invalid name.
+404: Contact not found.
+Example: {"detail": "Contact 'John Doe' not found."}
+
+
+
+Testing
+
+Create a Contact:curl -X POST "http://127.0.0.1:8000/contacts/" -H "Content-Type: application/json" -d '{"name":"John Doe","phone":"123-456-7890","email":"john@example.com"}'
+
+
+List All Contacts:curl "http://127.0.0.1:8000/contacts/"
+
+
+Retrieve a Contact:curl "http://127.0.0.1:8000/contacts/?name=John Doe"
+
+
+Update a Contact:curl -X POST "http://127.0.0.1:8000/contacts/John Doe" -H "Content-Type: application/json" -d '{"phone":"987-654-3210","email":"john.doe@example.com"}'
+
+
+Delete a Contact:curl -X DELETE "http://127.0.0.1:8000/contacts/John Doe"
+
+
+Error Cases:
+Invalid email:curl -X POST "http://127.0.0.1:8000/contacts/" -H "Content-Type: application/json" -d '{"name":"Jane Smith","phone":"555-123-4567","email":"invalid"}'
+
+Expected: {"detail":"Invalid email format"}
+Duplicate name:curl -X POST "http://127.0.0.1:8000/contacts/" -H "Content-Type: application/json" -d '{"name":"John Doe","phone":"555-123-4567","email":"jane@example.com"}'
+
+Expected: {"detail":"Contact 'John Doe' already exists."}
+
+
+
+Notes
+
+Storage: Contacts are stored in-memory and reset when the server restarts. For persistence, consider a database (e.g., SQLite).
+Name Sanitization: Invalid characters (<>:"/\|?*) are replaced with underscores.
+Email Validation: Emails must match the format user@domain.com.
+Thread Safety: The global dictionary is not thread-safe. Use a lock for multi-threaded environments if needed.
+
+Development
+
+Branch: feature/contacts-dictionary
+Commit Changes:git add main.py utils.py models.py README.md
+git commit -m "Implement FastAPI Contacts API with global dictionary storage"
+git push origin feature/contacts-dictionary
+
+
