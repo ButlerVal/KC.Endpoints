@@ -1,0 +1,138 @@
+Notes App API
+Overview
+The Notes App API is a FastAPI-based application that allows users to create, read, update, and delete notes stored as text files in a notes directory. Titles are sanitized to ensure valid filenames, and content is managed with proper validation and error handling.
+Features
+
+Create a Note: POST /notes/ - Creates a new note with a title and content.
+Read a Note: GET /notes/{title} - Retrieves the content of a note by its title.
+Update a Note: POST /notes/{title}/update - Appends new content to an existing note.
+Delete a Note: POST /notes/{title}/delete - Deletes a note by its title.
+
+Setup Instructions
+
+Clone the Repository:git clone <repository-url>
+cd notes-app
+
+
+Create a Virtual Environment:python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+
+Install Dependencies:pip install fastapi uvicorn pydantic
+
+
+Run the Server:uvicorn main:app --reload
+
+The API will be available at http://127.0.0.1:8000.
+
+API Endpoints
+1. POST /notes/
+
+Description: Create a new note.
+Request Body:{
+    "title": "My Note",
+    "content": "This is my note content."
+}
+
+
+Response (200):{
+    "message": "Note created",
+    "title": "My Note",
+    "content": "This is my note content."
+}
+
+
+Errors:
+400: Invalid title/content or note already exists.
+500: File creation failure.
+
+
+
+2. GET /notes/{title}
+
+Description: Retrieve a note by title.
+Example: GET /notes/My Note
+Response (200):{
+    "title": "My Note",
+    "content": "This is my note content."
+}
+
+
+Errors:
+400: Invalid title.
+404: Note not found.
+500: File reading failure.
+
+
+
+3. POST /notes/{title}/update
+
+Description: Append content to an existing note.
+Request Body:{
+    "content": "Appended content."
+}
+
+
+Example: POST /notes/My Note/update
+Response (200):{
+    "message": "Note appended",
+    "title": "My Note",
+    "content": "Appended content."
+}
+
+
+Errors:
+400: Invalid title/content.
+404: Note not found.
+500: File operation failure.
+
+
+
+4. POST /notes/{title}/delete
+
+Description: Delete a note by title.
+Request Body: Empty ({})
+Example: POST /notes/My Note/delete
+Response (200):{
+    "message": "Note deleted",
+    "title": "My Note"
+}
+
+
+Errors:
+400: Invalid title.
+404: Note not found.
+500: File deletion failure.
+
+
+
+Testing
+
+Create a Note:curl -X POST "http://127.0.0.1:8000/notes/" -H "Content-Type: application/json" -d '{"title":"My Note","content":"Original content."}'
+
+
+Read a Note:curl "http://127.0.0.1:8000/notes/My Note"
+
+
+Update a Note:curl -X POST "http://127.0.0.1:8000/notes/My Note/update" -H "Content-Type: application/json" -d '{"content":"Appended content."}'
+
+
+Delete a Note:curl -X POST "http://127.0.0.1:8000/notes/My Note/delete" -H "Content-Type: application/json" -d '{}'
+
+
+
+Notes
+
+File Storage: Notes are stored as .txt files in the notes directory.
+Title Sanitization: Invalid characters (<>:"/\|?*) are replaced with underscores.
+Permissions: Ensure the server process has read/write/delete permissions for the notes directory.
+Error Handling: Comprehensive error handling for invalid inputs, missing files, and file operation failures.
+
+Development
+
+Branch: feature/update-delete-notes
+Commit Changes:git add main.py utils.py models.py README.md
+git commit -m "Add docstrings, comments, type annotations, and README; reduce redundancy"
+git push origin feature/update-delete-notes
+
+

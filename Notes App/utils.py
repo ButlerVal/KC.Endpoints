@@ -1,21 +1,60 @@
 import os
 import re
+from typing import Tuple, Optional
 
-NOTES_FOLDER = "notes"
+NOTES_FOLDER: str = "notes"
+
+def validate_title(title: str) -> None:
+    """
+    Validate that the title is a non-empty string.
+
+    Args:
+        title: The title to validate.
+
+    Raises:
+        ValueError: If title is None, not a string, or empty after stripping.
+    """
+    if not title or not isinstance(title, str) or title.strip() == "":
+        raise ValueError("Title must be a non-empty string")
+
+def validate_content(content: str) -> None:
+    """
+    Validate that the content is a non-empty string.
+
+    Args:
+        content: The content to validate.
+
+    Raises:
+        ValueError: If content is None or not a string.
+    """
+    if not content or not isinstance(content, str):
+        raise ValueError("Content must be a non-empty string")
+
+def sanitize_title(title: str) -> str:
+    """
+    Sanitize a title to create a valid filename by replacing invalid characters.
+
+    Args:
+        title: The title to sanitize.
+
+    Returns:
+        Sanitized title with invalid characters replaced by underscores.
+    """
+    return re.sub(r'[<>:"/\\|?*]', '_', title.strip())
 
 def get_note_path(title: str) -> str:
     """
     Construct the full file path for a given note title.
 
     Args:
-        title: The title of the note (used as filename).
+        title: The title of the note (used as filename without .txt extension).
 
     Returns:
-        Full path to the note file.
+        Full path to the note file (e.g., 'notes/title.txt').
     """
     return os.path.join(NOTES_FOLDER, f"{title}.txt")
 
-def save_note(title: str, content: str) -> tuple[str, str]:
+def save_note(title: str, content: str) -> Tuple[str, str]:
     """
     Save a new note to the file system with validation and sanitization.
 
@@ -28,33 +67,34 @@ def save_note(title: str, content: str) -> tuple[str, str]:
 
     Raises:
         ValueError: If title or content is invalid.
-        FileExistsError: If a note with the same title exists.
-        OSError: If file operations fail.
+        FileExistsError: If a note with the same title already exists.
+        OSError: If file creation fails (e.g., permission issues).
     """
     # Validate inputs
-    if not title or not isinstance(title, str) or title.strip() == "":
-        raise ValueError("Title must be a non-empty string")
-    if not content or not isinstance(content, str):
-        raise ValueError("Content must be a non-empty string")
+    validate_title(title)
+    validate_content(content)
 
     # Sanitize title for filename
-    sanitized_title = re.sub(r'[<>:"/\\|?*]', '_', title.strip())
+    sanitized_title: str = sanitize_title(title)
 
     # Construct file path and ensure directory exists
     os.makedirs(NOTES_FOLDER, exist_ok=True)
-    filepath = get_note_path(sanitized_title)
+    filepath: str = get_note_path(sanitized_title)
 
     # Check if note already exists
     if os.path.exists(filepath):
         raise FileExistsError(f"Note '{sanitized_title}' already exists.")
 
     # Write content to file
-    with open(filepath, "w", encoding="utf-8") as f:
-        f.write(content)
+    try:
+        with open(filepath, "w", encoding="utf-8") as f:
+            f.write(content)
+    except OSError as e:
+        raise OSError(f"Failed to create note: {str(e)}")
 
     return title, content
 
-def read_note(title: str) -> tuple[str, str]:
+def read_note(title: str) -> Tuple[str, str]:
     """
     Read and return the content of a note.
 
@@ -67,15 +107,14 @@ def read_note(title: str) -> tuple[str, str]:
     Raises:
         ValueError: If title is invalid.
         FileNotFoundError: If the note does not exist.
-        OSError: If file reading fails.
+        OSError: If file reading fails (e.g., permission issues).
     """
     # Validate input
-    if not title or not isinstance(title, str) or title.strip() == "":
-        raise ValueError("Title must be a non-empty string")
+    validate_title(title)
 
     # Sanitize title to match filename format
-    sanitized_title = re.sub(r'[<>:"/\\|?*]', '_', title.strip())
-    filepath = get_note_path(sanitized_title)
+    sanitized_title: str = sanitize_title(title)
+    filepath: str = get_note_path(sanitized_title)
 
     # Check if note exists
     if not os.path.exists(filepath):
@@ -84,36 +123,34 @@ def read_note(title: str) -> tuple[str, str]:
     # Read content from file
     try:
         with open(filepath, "r", encoding="utf-8") as f:
-            content = f.read()
+            content: str = f.read()
         return title, content
     except OSError as e:
         raise OSError(f"Failed to read note: {str(e)}")
-    
-def update_note(title: str, content: str) -> tuple[str, str]:
+
+def update_note(title: str, content: str) -> Tuple[str, str]:
     """
-    Append new content to an existing note.
+    Append new content to an existing note with a newline separator.
 
     Args:
         title: The title of the note.
         content: The content to append to the note.
 
     Returns:
-        Tuple of (title, content) as provided.
+        Tuple of (title, content) as provided (content is the appended portion).
 
     Raises:
         ValueError: If title or content is invalid.
         FileNotFoundError: If the note does not exist.
-        OSError: If file operations fail.
+        OSError: If file reading or writing fails.
     """
     # Validate inputs
-    if not title or not isinstance(title, str) or title.strip() == "":
-        raise ValueError("Title must be a non-empty string")
-    if not content or not isinstance(content, str):
-        raise ValueError("Content must be a non-empty string")
+    validate_title(title)
+    validate_content(content)
 
     # Sanitize title to match filename format
-    sanitized_title = re.sub(r'[<>:"/\\|?*]', '_', title.strip())
-    filepath = get_note_path(sanitized_title)
+    sanitized_title: str = sanitize_title(title)
+    filepath: str = get_note_path(sanitized_title)
 
     # Check if note exists
     if not os.path.exists(filepath):
@@ -122,12 +159,12 @@ def update_note(title: str, content: str) -> tuple[str, str]:
     # Read existing content
     try:
         with open(filepath, "r", encoding="utf-8") as f:
-            existing_content = f.read()
+            existing_content: str = f.read()
     except OSError as e:
         raise OSError(f"Failed to read note: {str(e)}")
 
     # Append new content with a newline separator
-    updated_content = existing_content + "\n" + content
+    updated_content: str = existing_content + "\n" + content
 
     # Write updated content back to file
     try:
@@ -138,7 +175,7 @@ def update_note(title: str, content: str) -> tuple[str, str]:
 
     return title, content
 
-def delete_note(title: str) -> tuple[str, None]:
+def delete_note(title: str) -> Tuple[str, None]:
     """
     Delete a note from the file system.
 
@@ -146,20 +183,19 @@ def delete_note(title: str) -> tuple[str, None]:
         title: The title of the note.
 
     Returns:
-        Tuple of (title, None) to indicate deletion.
+        Tuple of (title, None) to indicate successful deletion.
 
     Raises:
         ValueError: If title is invalid.
         FileNotFoundError: If the note does not exist.
-        OSError: If file deletion fails.
+        OSError: If file deletion fails (e.g., permission issues).
     """
     # Validate input
-    if not title or not isinstance(title, str) or title.strip() == "":
-        raise ValueError("Title must be a non-empty string")
+    validate_title(title)
 
     # Sanitize title to match filename format
-    sanitized_title = re.sub(r'[<>:"/\\|?*]', '_', title.strip())
-    filepath = get_note_path(sanitized_title)
+    sanitized_title: str = sanitize_title(title)
+    filepath: str = get_note_path(sanitized_title)
 
     # Check if note exists
     if not os.path.exists(filepath):

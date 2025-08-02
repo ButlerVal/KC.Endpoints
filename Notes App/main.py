@@ -1,9 +1,9 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from typing import Dict
 from utils import save_note, read_note, update_note, delete_note
 
-
-app = FastAPI()
+app: FastAPI = FastAPI()
 
 class NoteCreate(BaseModel):
     """
@@ -18,8 +18,8 @@ class NoteUpdate(BaseModel):
     """
     content: str
 
-@app.post("/notes/")
-def create_note_endpoint(note: NoteCreate):
+@app.post("/notes/", response_model=Dict[str, str])
+async def create_note_endpoint(note: NoteCreate) -> Dict[str, str]:
     """
     Create a new note.
 
@@ -27,10 +27,10 @@ def create_note_endpoint(note: NoteCreate):
         note: JSON body with 'title' and 'content' fields.
 
     Returns:
-        Success message with note details.
+        Dictionary with success message and note details.
 
     Raises:
-        HTTPException: If input is invalid or file operations fail.
+        HTTPException: If input is invalid (400), note exists (400), or file operations fail (500).
     """
     try:
         title, content = save_note(note.title, note.content)
@@ -45,9 +45,9 @@ def create_note_endpoint(note: NoteCreate):
         raise HTTPException(status_code=400, detail=str(e))
     except OSError as e:
         raise HTTPException(status_code=500, detail=f"Failed to create note: {str(e)}")
-    
-@app.get("/notes/{title}")
-def get_note_endpoint(title: str):
+
+@app.get("/notes/{title}", response_model=Dict[str, str])
+async def get_note_endpoint(title: str) -> Dict[str, str]:
     """
     Retrieve a note by its title.
 
@@ -55,10 +55,10 @@ def get_note_endpoint(title: str):
         title: The title of the note (path parameter).
 
     Returns:
-        Note details with title and content.
+        Dictionary with note title and content.
 
     Raises:
-        HTTPException: If the note is not found or reading fails.
+        HTTPException: If title is invalid (400), note not found (404), or reading fails (500).
     """
     try:
         title, content = read_note(title)
@@ -71,10 +71,10 @@ def get_note_endpoint(title: str):
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except OSError as e:
-        raise HTTPException(status_code=500, detail=str(e))  
+        raise HTTPException(status_code=500, detail=str(e))
 
-@app.post("/notes/{title}/update")
-def update_note_endpoint(title: str, note: NoteUpdate):
+@app.post("/notes/{title}/update", response_model=Dict[str, str])
+async def update_note_endpoint(title: str, note: NoteUpdate) -> Dict[str, str]:
     """
     Append content to an existing note.
 
@@ -83,10 +83,10 @@ def update_note_endpoint(title: str, note: NoteUpdate):
         note: JSON body with 'content' field to append.
 
     Returns:
-        Success message with note details (original title and appended content).
+        Dictionary with success message and note details (original title and appended content).
 
     Raises:
-        HTTPException: If input is invalid, note not found, or file operations fail.
+        HTTPException: If input is invalid (400), note not found (404), or file operations fail (500).
     """
     try:
         title, content = update_note(title, note.content)
@@ -102,8 +102,8 @@ def update_note_endpoint(title: str, note: NoteUpdate):
     except OSError as e:
         raise HTTPException(status_code=500, detail=f"Failed to update note: {str(e)}")
 
-@app.post("/notes/{title}/delete")
-def delete_note_endpoint(title: str):
+@app.post("/notes/{title}/delete", response_model=Dict[str, str])
+async def delete_note_endpoint(title: str) -> Dict[str, str]:
     """
     Delete a note.
 
@@ -111,10 +111,10 @@ def delete_note_endpoint(title: str):
         title: The title of the note (path parameter).
 
     Returns:
-        Success message with the deleted note's title.
+        Dictionary with success message and deleted note's title.
 
     Raises:
-        HTTPException: If input is invalid, note not found, or file deletion fails.
+        HTTPException: If title is invalid (400), note not found (404), or deletion fails (500).
     """
     try:
         title, _ = delete_note(title)
